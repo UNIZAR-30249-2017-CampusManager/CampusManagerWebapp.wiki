@@ -1,138 +1,177 @@
-# API Usuarios
+# Login
 
-Todos los endpoints vienen precedidos de `/api`.
+## /login (POST)
 
-## /user (GET)
+Devuelve estado 200 si existe un email como el que se pasa en el body y si existe, que la contraseña es correcta.
 
-Petición GET que devuelve una lista con los usuarios en formato JSON almacenados en la BBDD.
+Parámetros en el body del mensaje de la petición:
 
-Estos usuarios contienen los siguientes atributos:
+| Parámetro| Tipo |
+| ----- | --------- |
+| email | String | 
+| password | String|
 
-| Atributo | Required? | Descripción |
-| ----- | --------- | ----------- | 
-| email | required | Email(único) del usuario | 
-| password | required | Contraseña del usuario |
-| name | required | Nombre del usuario |
-| surname | required | Apellidos del usuario |
-| role | required | Rol del usuario. Puede ser "ADMIN", "WORKER" o "PROFFESOR" 
+# Rol
 
-## /user (POST)
+## /rol/{email} (GET)
 
-Body de la petición:
+Devuelve el rol en el sistema del usuario cuyo email es pasado como parte de la petición.
+* Respuesta: JSON con la siguiente forma: `{ "rol": "rolObtenidoDeLaOperacion" }`
 
-* *Usuario* (required): objeto con el email, contraseña, nombre, apellidos y  rol  del usuario a crear.
+# Crear trabajador
 
-Petición POST para añadir un nuevo usuario. Si el objeto pasado en el body de la petición no cumple lo especificado, o si ya existe un usuario con ese email en el sistema se devuelve un código HTTP de *BAD REQUEST*, junto con un mensaje indicando la causa del error. En caso contrario, el usuario es añadido a la BBDD y se devuelve un código HTTP de CREATED.
+## /crearTrabajador (PUT)
 
-## /user/{email} (GET)
+Crea un nuevo trabajador en el sistema (si no existe ninguno, o un administrador con su mismo email) con los campos especificados en el body. Se comprobará por ciertos campos de la petición del body que quien realice la petición sea un administrador. Si todo ha ido bien, devuelve estado 200.
 
-Parámetros de la petición:
+Parámetros en el body del mensaje de la petición:
 
-* *email* (required): identificador del usuario.
+| Parámetro| Tipo |
+| ----- | --------- |
+| emailTrabajador | String | 
+| passwordTrabajador | String|
+| emailAdmin | String|
+| passwordAdmin | String|
 
-Petición GET que devuelve la información del usuario en la BBDD cuyo *email* sea el especificado. Si no existe ningún usuario con ese email en la BBDD se devuelve un objeto JSON vacío ({}).
+# Crear administrador
 
-## /user/{email} (PUT)
+## /crearAdministrador (PUT)
 
-Parámetros de la petición:
+Crea un nuevo administrador en el sistema (si no existe ninguno, o un trabajador con su mismo email) con los campos especificados en el body. Se comprobará por ciertos campos de la petición del body que quien realice la petición sea un administrador. Si todo ha ido bien, devuelve estado 200.
 
-* *email* (required): identificador del usuario
+Parámetros en el body del mensaje de la petición:
 
-Body de la petición:
+| Parámetro| Tipo |
+| ----- | --------- |
+| emailAdministrador | String | 
+| passwordAdministrador | String|
+| emailAdmin | String|
+| passwordAdmin | String|
 
-* *Usuario* (required): objeto con los datos a cambiar.
+# Incidencias
 
-Petición PUT para modificar la información del usuario identificado con *email*.
-Si no aparece alguno de los campos del objeto usuario o sí no existe un usuario con ese email, se devuelve un código HTTP de *BAD REQUEST*. En caso contrario (ejecución correcta), se modifica el usuario en la BBDD y se devuelve un código HTTP de *OK*, junto con el objeto usuario actualizado.
+## /incidencias (GET)
 
-## /user/{email} (DELETE)
+Devuelve todas las incidencias del sistema.
 
-Parámetros de la petición:
+* Respuesta: JSON con la siguiente forma: `[
+  {
+    "id": "123456",
+    "nombre": "Nombre",
+    "descripcion": "Descripcion",
+    "nombreEspacio": "Aula A.01",
+    "nombreEdificio": "Torres Quevedo",
+    "estado": "Sin asignar",
+    "emailTrabajador": "asdf@asdf.com",
+    "fecha": "23-04-2017",
+    "grupo": 123
+  }
+]`
 
-* *email* (required): identificador del usuario
+## /incidencias/{emailTrabajador} (GET)
 
-Petición DELETE para eliminar al usuario identificado con *email*. Si no existe ningún usuario con ese email, se 
-devuelve un código HTTP de *BAD REQUEST*. En caso contrario, elimina al usuario de la BBDD y devuelve un código HTTP de *OK*.
+Devuelve todas las incidencias del sistema asignadas al trabajador cuyo email se pasa como parte de la petición.
 
-# API Incidencias
+* Respuesta: JSON con la siguiente forma: `[
+  {
+    "id": "123456",
+    "nombre": "Nombre",
+    "descripcion": "Descripcion",
+    "nombreEspacio": "Aula A.01",
+    "nombreEdificio": "Torres Quevedo",
+    "estado": "Sin asignar",
+    "emailTrabajador": "asdf@asdf.com",
+    "fecha": "23-04-2017",
+    "grupo": 123
+  }
+]`
 
-Todos los endpoints vienen precedidos de `/api`.
+## /incidencias (PUT)
 
-## /incidencia (GET)
+Crea una nueva incidencia en el sistema con los campos pasados en el body.
 
-Petición GET que devuelve una lista con las incidencias (objetos *CampusIncidence*) almacenadas en la BBDD.
+Parámetros en el body del mensaje de la petición:
 
-Estos objetos incidencia contienen los siguientes atributos:
+| Parámetro| Tipo |
+| ----- | --------- |
+| x | String | 
+| y | String|
+| nombreEdificio | String|
+| planta | Integer|
+| idUtc | String|
+| nombreEspacio | String|
+| nombre | String|
+| descripcion | String|
 
-| Atributo | Required? | Descripción |
-| ----- | --------- | ----------- | 
-| id | required | Identificador de la incidencia | 
-| name | required | Nombre de la incidencia |
-| description | required | Descripción de la incidencia |
-| place | required | Lugar de la incidencia |
-| building | required | Edificio de la incidencia |
-| status | required | Estado actual de la incidencia. Puede ser "UNASSIGNED", "ASSIGNED", "INPROGRESS", "INVALID" o "FINALIZED" |
-| workerEmail |  | Email del personal de mantenimiento al que se le ha asignado la incidencia |
-| fecha | required | Fecha en la que la incicidencia fue añadida a la BBDD |
+Ejemplo petición: `{
+	"nombre": "Algo raro",
+	"descripcion": "No se",
+	"idUtc": "123456789",
+	"nombreEspacio": "Aula A.01",
+	"planta": -1,
+	"nombreEdificio": "Betancourt",
+	"x": "1.0123456789",
+	"y": "1.9876543210"
+}`
 
-## /incidencia (POST)
+Devuelve estado 200 si todo ha ido bien.
 
-Body de la petición:
+## /incidencias (POST)
 
-* *CampusIncidence* (required): objeto con el nombre, descripción, lugar y edificio de la incidencia a crear.
+Asigna a una lista de incidencias pasadas en el body, a un trabajador cuyo email también viene en el body.
 
-Petición POST para añadir una nueva incidencia. Si el objeto pasado en el body de la petición no cumple lo especificado,
-es devuelto un código HTTP de *BAD REQUEST*. En caso contrario, la incidencia es añadida a la BBDD y se devuelve un código
-HTTP de OK.
+Parámetros en el body del mensaje de la petición:
 
-## /incidencia/{id} (GET)
+| Parámetro| Tipo |
+| ----- | --------- |
+| emailTrabajador | String | 
+| idsIncidencias | Lista<String>|
 
-Parámetros de la petición:
+Ejemplo petición: `{
+	"emailTrabajador": "trabajador@trabajador.com",
+	"idsIncidencias": ["f9fbbbd4-5954-4c6a-982f-e3d36fcbfdae", "78043bc7-6dc3-48f2-ba8d-a20507db8669"]
+}`
 
-* *id* (required): identificador de la incidencia
+Devuelve estado 200 si todo ha ido bien.
 
-Petición GET que devuelve la incidencia representada en la BBDD por el *id*. Si no existe incidencia con tal identificador
-en la BBDD se devuelve un objeto JSON vacío ({}).
+## /incidencias/{grupoIncidencia} (POST)
 
-## /incidencia/{id} (PUT)
+Cambia el estado de las incidencias cuyo grupo forma parte de la petición al estado especificado en el body.
 
-Parámetros de la petición:
+Parámetros en el body del mensaje de la petición:
 
-* *id* (required): identificador de la incidencia
+| Parámetro| Tipo |
+| ----- | --------- |
+| estado | String | 
 
-Body de la petición:
+Para que la petición tenga éxito, estado debe ser "En curso", "Invalido" o "Finalizado"
 
-* *CampusIncidence* (required): objeto con el estado y Email del personal de mantenimiento.
+Ejemplo petición: `{
+	"estado": "En curso"
+}`
 
-Petición PUT para modificar el estado y el personal de mantenimiento (worker) de la incidencia identificada con *id*.
-Si el estado del objeto incidencia no cumple las especificaciones es devuelto un código HTTP de *BAD REQUEST*. Si no existe
-incidencia con tal identificador o no existe worker con el Email pasado en el objeto incidencia en la BBDD, se devuelve 
-un código HTTP de *NOT FOUND*. En caso contrario (ejecución correcta), se modifica la incidencia en la BBDD y se devuelve 
-un código HTTP de *OK*, junto con el objeto incidecia actualizado.
+Devuelve estado 200 si todo ha ido bien.
 
-## /incidencia/{id} (DELETE)
+# Edificios
 
-Parámetros de la petición:
+## /edificios/{nombreEdificio} (GET)
 
-* *id* (required): identificador de la incidencia
+Devuelve el edificio cuyo nombre se especifica en la petición.
 
-Petición DELETE para eliminar la incidencia identificada con *id*. Si no existe incidencia con tal indentificador, es 
-devuelto un código HTTP de *NOT FOUND*. En caso contrario, elimina la incidencia de la BBDD y devuelve un código HTTP de *OK*.
+* Respuesta: estado 500 si ha habido algún problema o JSON con la siguiente forma si todo ha ido bien: `{
+  "id": "123456789",
+  "nombre": "Torres Quevedo",
+  "horaApertura": "08:00",
+  "horaCierre": "20:00",
+  "mesesCerrado": [
+    "Septiembre"
+  ],
+  "menuCafeteria": {
+    "lunes": "Arroz con pollo",
+    "martes": "Pollo con arroz",
+    "miercoles": "Pasta al pesto",
+    "jueves": "Linguini con tomate",
+    "viernes": "Pizza"
+  }
+}`
 
-## /incidencia/worker/{workerEmail} (GET)
-
-Parámetros de la petición:
-
-* *workerEmail* (required): identificador del worker.
-
-Petición GET que devuelve una lista de objetos *CampusIncidence* con las incidencias asignadas al personal de mantenimiento (worker) con email 
-especificado en el parámetro. Si no existe worker con tal email devuelve una lista vacía.
-
-## /incidencia/estado/{status} (GET)
-
-Parámetros de la petición:
-
-* *status* (required): identificador del estado.
-
-Petición GET que devuelve una lista de objetos *CampusIncidence* con las incidencias las cuales su estado actual es el 
-especificado en el parámetro. 
