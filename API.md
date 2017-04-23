@@ -175,3 +175,81 @@ Devuelve el edificio cuyo nombre se especifica en la petición.
   }
 }`
 
+## /edificios/{nombreEdificio} (POST)
+
+Actualiza la información del edificio cuyo nombre se especifica en la petición. La información viene en el body.
+
+Parámetros en el body del mensaje de la petición:
+
+| Parámetro| Tipo |
+| ----- | --------- |
+| horaApertura | String | 
+| horaCierre | String |
+| mesesCerrado | List<String> |
+| menuCafeteria | JSON menu|
+
+Un JSON menu tiene el siguiente formato:
+
+| Parámetro| Tipo |
+| ----- | --------- |
+| lunes | String | 
+| martes | String |
+| miercoles | String |
+| jueves | String |
+| viernes | String |
+
+Ejemplo petición: `{
+	"horaApertura": "08:00",
+	"horaCierre": "20:00",
+	"mesesCerrado": ["Septiembre"],
+	"menuCafeteria": {
+		"lunes": "Arroz con pollo",
+		"martes": "Pollo con arroz",
+		"miercoles": "Pasta al pesto",
+		"jueves": "Linguini con tomate",
+		"viernes": "Pizza"
+	}
+}`
+
+Devuelve estado 200 si todo ha ido bien.
+
+# Espacios
+
+## /espacios (GET)
+
+Devuelve una lista de todos los espacios reservables del sistema.
+
+* Respuesta: JSON con la siguiente forma: `[
+  {
+    "id": "123456789",
+    "nombreEspacio": "Aula A.01",
+    "nombreEdificio": "Ada Byron",
+    "planta": 0
+  }
+]`
+
+# Reservas
+
+## /reservas (PUT)
+
+Crea una nueva reserva en el sistema con la información proporcionada en el body.
+
+Parámetros en el body del mensaje de la petición:
+
+| Parámetro| Tipo |
+| ----- | --------- |
+| emailProfesor | String | 
+| fecha | String | 
+| hora | String | 
+| idEspacioReservable | String | 
+
+Para que la petición tenga éxito, el emailProfesor debe ser un email válido de un profesor de la Universidad de Zaragoza (se considera que esto será un email @unizar.es que no contenga números).
+
+Ejemplo petición: `{
+	"emailProfesor": "profesor@unizar.es",
+	"fecha": "24/04/2017",
+	"hora": "17:00",
+	"idEspacioReservable": "123456789"
+}`
+
+Devuelve estado 200 si todo ha ido bien.
