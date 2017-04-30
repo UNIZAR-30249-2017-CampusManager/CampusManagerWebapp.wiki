@@ -94,24 +94,14 @@ Parámetros en el body del mensaje de la petición:
 
 | Parámetro| Tipo |
 | ----- | --------- |
-| x | String | 
-| y | String|
-| nombreEdificio | String|
-| planta | Integer|
-| idUtc | String|
-| nombreEspacio | String|
+| idEspacio | String|
 | nombre | String|
 | descripcion | String|
 
 Ejemplo petición: `{
 	"nombre": "Algo raro",
 	"descripcion": "No se",
-	"idUtc": "123456789",
-	"nombreEspacio": "Aula A.01",
-	"planta": -1,
-	"nombreEdificio": "Betancourt",
-	"x": "1.0123456789",
-	"y": "1.9876543210"
+	"idEspacio": "123456789"
 }`
 
 Devuelve estado 200 si todo ha ido bien.
@@ -142,7 +132,7 @@ Parámetros en el body del mensaje de la petición:
 
 | Parámetro| Tipo |
 | ----- | --------- |
-| estado | String | 
+| estado | String |
 
 Para que la petición tenga éxito, estado debe ser "En curso", "Invalido" o "Finalizado"
 
@@ -153,6 +143,27 @@ Ejemplo petición: `{
 Devuelve estado 200 si todo ha ido bien.
 
 # Edificios
+
+## /edificios (GET)
+
+Devuelve todas las incidencias del sistema asignadas al trabajador cuyo email se pasa como parte de la petición.
+
+* Respuesta: JSON con la siguiente forma: `{
+  "id": "123456789",
+  "nombre": "Torres Quevedo",
+  "horaApertura": "08:00",
+  "horaCierre": "20:00",
+  "mesesCerrado": [
+    "Septiembre"
+  ],
+  "menuCafeteria": {
+    "lunes": "Arroz con pollo",
+    "martes": "Pollo con arroz",
+    "miercoles": "Pasta al pesto",
+    "jueves": "Linguini con tomate",
+    "viernes": "Pizza"
+  }
+}`
 
 ## /edificios/{nombreEdificio} (GET)
 
@@ -215,17 +226,20 @@ Devuelve estado 200 si todo ha ido bien.
 
 # Espacios
 
-## /espacios (GET)
+## /espacios/{nombreEdificio} (GET)
 
-Devuelve una lista de todos los espacios reservables del sistema.
+Devuelve una lista de todos los espacios del edificio cuyo nombre se pasa como parte de la URL del sistema.
 
 * Respuesta: JSON con la siguiente forma: `[
   {
-    "id": "123456789",
-    "nombreEspacio": "Aula A.01",
-    "nombreEdificio": "Ada Byron",
-    "planta": 0
-  }
+    "id": "17184265-c64e-4506-9226-39edcbccb0b9",
+    "informacionEspacio": {
+      "idEspacio": "CRE.1065.00.020",
+      "nombreEspacio": "PASILLO",
+      "edifico": "Torres Quevedo"
+    },
+    "reservable": false
+  },
 ]`
 
 # Reservas
